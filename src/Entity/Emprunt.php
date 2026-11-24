@@ -2,9 +2,10 @@
 
 namespace App\Entity;
 
+use App\Enum\StatutReservation;
 use App\Repository\EmpruntRepository;
-use Doctrine\ORM\Mapping as ORM;
 use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: EmpruntRepository::class)]
 class Emprunt
@@ -14,10 +15,10 @@ class Emprunt
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: false)]
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $dateEmprunt = null;
 
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: false)]
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $dateRetourPrevu = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
@@ -28,6 +29,12 @@ class Emprunt
 
     #[ORM\ManyToOne(inversedBy: 'emprunts')]
     private ?Exemplaire $exemplaire = null;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: false)]
+    private ?\DateTimeImmutable $dateReservation = null;
+
+    #[ORM\Column(enumType: StatutReservation::class)]
+    private ?StatutReservation $statutReservation = null;
 
     public function getId(): ?int
     {
@@ -77,15 +84,7 @@ class Emprunt
 
     public function setUtilisateur(?Utilisateur $utilisateur): static
     {
-        if ($this->utilisateur === $utilisateur) {
-            return $this;
-        }
-
-        $previous = $this->utilisateur;
         $this->utilisateur = $utilisateur;
-
-        $previous?->removeEmprunt($this);
-        $utilisateur?->addEmprunt($this);
 
         return $this;
     }
@@ -97,16 +96,31 @@ class Emprunt
 
     public function setExemplaire(?Exemplaire $exemplaire): static
     {
-        if ($this->exemplaire === $exemplaire) {
-            return $this;
-        }
-
-        $previous = $this->exemplaire;
         $this->exemplaire = $exemplaire;
 
-        $previous?->removeEmprunt($this);
-        $exemplaire?->addEmprunt($this);
+        return $this;
+    }
 
+    public function getDateReservation(): ?\DateTimeImmutable
+    {
+        return $this->dateReservation;
+    }
+
+    public function setDateReservation(\DateTimeImmutable $dateReservation): static
+    {
+        $this->dateReservation = $dateReservation;
+
+        return $this;
+    }
+
+    public function getStatutReservation(): ?StatutReservation
+    {
+        return $this->statutReservation;
+    }
+
+    public function setStatutReservation(StatutReservation $statutReservation): static
+    {
+        $this->statutReservation = $statutReservation;
         return $this;
     }
 }

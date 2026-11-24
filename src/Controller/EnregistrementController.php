@@ -27,7 +27,7 @@ final class EnregistrementController extends AbstractController
             'register',
             $request->request->get('_csrf_token')
         )) {
-            throw $this->createAccessDeniedExeption('Token CSRF invalide');
+            throw $this->createAccessDeniedException('Token CSRF invalide');
         }
 
             // vérifier les champs
@@ -73,4 +73,3 @@ final class EnregistrementController extends AbstractController
          return $this->render('enregistrement/enregistrement.html.twig');
     }
 }
-

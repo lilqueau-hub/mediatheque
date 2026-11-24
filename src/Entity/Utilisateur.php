@@ -7,10 +7,12 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UtilisateurRepository::class)]
-class Utilisateur
+class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -30,15 +32,15 @@ class Utilisateur
     #[ORM\Column(length: 255, nullable: false)]
     #[Assert\Length(min: 10)]
     #[Assert\Regex(
-        pattern: '/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%?&])[A-Za-z\d@$!%?&]{10,}$/',
+        pattern: '/^(?=.[a-z])(?=.[A-Z])(?=.\d)(?=.[@$!%?&])[A-Za-z\d@$!%?&]{10,}$/',
         message: "Le mot de passe invalide"
     )]
     private ?string $mdp = null;
 
-    #[ORM\Column]
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: false)]
     private ?\DateTimeImmutable $dateCreation = null;
 
-    #[ORM\Column]
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: false)]
     private ?\DateTimeImmutable $dateModification = null;
 
     /**
@@ -53,8 +55,6 @@ class Utilisateur
     public function __construct()
     {
         $this->emprunts = new ArrayCollection();
-        $this->dateCreation = new \DateTimeImmutable();
-        $this->dateModification = new \DateTimeImmutable();
     }
 
     public function getId(): ?int
@@ -98,7 +98,12 @@ class Utilisateur
         return $this;
     }
 
-    public function getMdp(): ?string
+    public function getUserIdentifier(): string 
+    {
+        return (string) $this->email;
+    }
+
+    public function getPassword(): ?string
     {
         return $this->mdp;
     }
@@ -166,8 +171,8 @@ class Utilisateur
 
     public function getRoles(): array
     {
-        return $this->roles;
-        // garantir que chaque nouveau User aura au moins le rôle utilisateur
+        $roles = $this->roles;
+        // garantir que chaque nouveau User aura min le rôle de l'utilisateur
         $roles[] = 'ROLE_USER';
         return array_unique($roles);
     }
@@ -178,4 +183,6 @@ class Utilisateur
 
         return $this;
     }
+
+    public function eraseCredentials(): void {}
 }

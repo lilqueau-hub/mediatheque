@@ -46,7 +46,7 @@ class Emprunt
         return $this->dateEmprunt;
     }
 
-    public function setDateEmprunt(\DateTimeImmutable $dateEmprunt): static
+    public function setDateEmprunt(?\DateTimeImmutable $dateEmprunt): static
     {
         $this->dateEmprunt = $dateEmprunt;
 
@@ -58,7 +58,7 @@ class Emprunt
         return $this->dateRetourPrevu;
     }
 
-    public function setDateRetourPrevu(\DateTimeImmutable $dateRetourPrevu): static
+    public function setDateRetourPrevu(?\DateTimeImmutable $dateRetourPrevu): static
     {
         $this->dateRetourPrevu = $dateRetourPrevu;
 

@@ -5,8 +5,9 @@ namespace App\Entity;
 use App\Repository\OeuvreRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use Doctrine\ORM\Mapping as ORM;
 use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping as ORM;
+
 
 #[ORM\Entity(repositoryClass: OeuvreRepository::class)]
 class Oeuvre
@@ -19,7 +20,7 @@ class Oeuvre
     #[ORM\Column(length: 100, nullable: false)]
     private ?string $titre = null;
 
-    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: false)]
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: false)]
     private ?\DateTimeImmutable $dateSortie = null;
 
     #[ORM\ManyToOne(inversedBy: 'oeuvres')]
@@ -44,13 +45,13 @@ class Oeuvre
      * @var Collection<int, Exemplaire>
      */
     #[ORM\OneToMany(targetEntity: Exemplaire::class, mappedBy: 'oeuvre')]
-    private Collection $exemplaires;
+    private Collection $exemplaire;
 
     public function __construct()
     {
         $this->categories = new ArrayCollection();
         $this->auteurs = new ArrayCollection();
-        $this->exemplaires = new ArrayCollection();
+        $this->exemplaire = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -87,17 +88,9 @@ class Oeuvre
         return $this->typeOeuvre;
     }
 
-    public function setTypeOeuvre(TypeOeuvre $typeOeuvre): static
+    public function setTypeOeuvre(?TypeOeuvre $typeOeuvre): static
     {
-        if ($this->typeOeuvre === $typeOeuvre) {
-            return $this;
-        }
-
-        $previous = $this->typeOeuvre;
         $this->typeOeuvre = $typeOeuvre;
-
-        $previous?->removeOeuvre($this);
-        $typeOeuvre->addOeuvre($this);
 
         return $this;
     }
@@ -114,7 +107,6 @@ class Oeuvre
     {
         if (!$this->categories->contains($categorie)) {
             $this->categories->add($categorie);
-            $categorie->addOeuvre($this);
         }
 
         return $this;
@@ -122,9 +114,7 @@ class Oeuvre
 
     public function removeCategorie(Categorie $categorie): static
     {
-        if ($this->categories->removeElement($categorie)) {
-            $categorie->removeOeuvre($this);
-        }
+        $this->categories->removeElement($categorie);
 
         return $this;
     }
@@ -141,7 +131,6 @@ class Oeuvre
     {
         if (!$this->auteurs->contains($auteur)) {
             $this->auteurs->add($auteur);
-            $auteur->addOeuvre($this);
         }
 
         return $this;
@@ -149,9 +138,7 @@ class Oeuvre
 
     public function removeAuteur(Auteur $auteur): static
     {
-        if ($this->auteurs->removeElement($auteur)) {
-            $auteur->removeOeuvre($this);
-        }
+        $this->auteurs->removeElement($auteur);
 
         return $this;
     }
@@ -159,15 +146,15 @@ class Oeuvre
     /**
      * @return Collection<int, Exemplaire>
      */
-    public function getExemplaires(): Collection
+    public function getExemplaire(): Collection
     {
-        return $this->exemplaires;
+        return $this->exemplaire;
     }
 
     public function addExemplaire(Exemplaire $exemplaire): static
     {
-        if (!$this->exemplaires->contains($exemplaire)) {
-            $this->exemplaires->add($exemplaire);
+        if (!$this->exemplaire->contains($exemplaire)) {
+            $this->exemplaire->add($exemplaire);
             $exemplaire->setOeuvre($this);
         }
 
@@ -176,7 +163,7 @@ class Oeuvre
 
     public function removeExemplaire(Exemplaire $exemplaire): static
     {
-        if ($this->exemplaires->removeElement($exemplaire)) {
+        if ($this->exemplaire->removeElement($exemplaire)) {
             // set the owning side to null (unless already changed)
             if ($exemplaire->getOeuvre() === $this) {
                 $exemplaire->setOeuvre(null);

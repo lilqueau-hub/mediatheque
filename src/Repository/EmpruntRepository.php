@@ -21,7 +21,7 @@ class EmpruntRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('e')
             ->join('e.exemplaire', 'ex')
             ->andWhere('e.utilisateur = :utilisateur')
-            ->andWhere('e.oeuvre = :oeuvre')
+            ->andWhere('ex.oeuvre = :oeuvre')
             ->setParameter('utilisateur', $utilisateur)
             ->setParameter('oeuvre', $oeuvre)  
             ->getQuery()

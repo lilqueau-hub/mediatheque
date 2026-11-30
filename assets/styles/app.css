@@ -1,3 +1,35 @@
+@import './form.css';
+
 body {
     background-color: skyblue;
+}
+h1 {
+    color: blue;
+}
+.msg-success {
+    color: green;
+    font-weight: 700;
+}
+.msg-erreur {
+    color: red;
+    font-weight: 700;
+}
+
+.carte-oeuvre{
+    border: 1px solid rgb(1, 0, 50);
+    border-radius: 10px;
+    padding: 20px;
+    margin: 15px 0;
+    background-color: whitesmoke;
+}
+.carte-oeuvre h3 {
+    color: rgb(0, 0, 4);
+}
+.carte-oeuvre button {
+    background-color: rgb(2, 2, 31);
+    color: whitesmoke;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
 }

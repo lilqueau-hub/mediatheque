@@ -2,7 +2,9 @@
 
 namespace App\Entity;
 
+use App\Enum\StatutReservation;
 use App\Repository\EmpruntRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: EmpruntRepository::class)]
@@ -13,14 +15,14 @@ class Emprunt
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column]
-    private ?\DateTime $date_emprunt = null;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $dateEmprunt = null;
 
-    #[ORM\Column]
-    private ?\DateTime $date_retour_prevu = null;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $dateRetourPrevu = null;
 
-    #[ORM\Column]
-    private ?\DateTime $date_retour_reel = null;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $dateRetourReelle = null;
 
     #[ORM\ManyToOne(inversedBy: 'emprunts')]
     private ?Utilisateur $utilisateur = null;
@@ -28,43 +30,49 @@ class Emprunt
     #[ORM\ManyToOne(inversedBy: 'emprunts')]
     private ?Exemplaire $exemplaire = null;
 
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: false)]
+    private ?\DateTimeImmutable $dateReservation = null;
+
+    #[ORM\Column(enumType: StatutReservation::class)]
+    private ?StatutReservation $statutReservation = null;
+
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getDateEmprunt(): ?\DateTime
+    public function getDateEmprunt(): ?\DateTimeImmutable
     {
-        return $this->date_emprunt;
+        return $this->dateEmprunt;
     }
 
-    public function setDateEmprunt(\DateTime $date_emprunt): static
+    public function setDateEmprunt(?\DateTimeImmutable $dateEmprunt): static
     {
-        $this->date_emprunt = $date_emprunt;
+        $this->dateEmprunt = $dateEmprunt;
 
         return $this;
     }
 
-    public function getDateRetourPrevu(): ?\DateTime
+    public function getDateRetourPrevu(): ?\DateTimeImmutable
     {
-        return $this->date_retour_prevu;
+        return $this->dateRetourPrevu;
     }
 
-    public function setDateRetourPrevu(\DateTime $date_retour_prevu): static
+    public function setDateRetourPrevu(?\DateTimeImmutable $dateRetourPrevu): static
     {
-        $this->date_retour_prevu = $date_retour_prevu;
+        $this->dateRetourPrevu = $dateRetourPrevu;
 
         return $this;
     }
 
-    public function getDateRetourReel(): ?\DateTime
+    public function getDateRetourReelle(): ?\DateTimeImmutable
     {
-        return $this->date_retour_reel;
+        return $this->dateRetourReelle;
     }
 
-    public function setDateRetourReel(\DateTime $date_retour_reel): static
+    public function setDateRetourReelle(?\DateTimeImmutable $dateRetourReelle): static
     {
-        $this->date_retour_reel = $date_retour_reel;
+        $this->dateRetourReelle = $dateRetourReelle;
 
         return $this;
     }
@@ -90,6 +98,29 @@ class Emprunt
     {
         $this->exemplaire = $exemplaire;
 
+        return $this;
+    }
+
+    public function getDateReservation(): ?\DateTimeImmutable
+    {
+        return $this->dateReservation;
+    }
+
+    public function setDateReservation(\DateTimeImmutable $dateReservation): static
+    {
+        $this->dateReservation = $dateReservation;
+
+        return $this;
+    }
+
+    public function getStatutReservation(): ?StatutReservation
+    {
+        return $this->statutReservation;
+    }
+
+    public function setStatutReservation(StatutReservation $statutReservation): static
+    {
+        $this->statutReservation = $statutReservation;
         return $this;
     }
 }

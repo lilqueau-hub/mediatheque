@@ -5,39 +5,55 @@ namespace App\Entity;
 use App\Repository\UtilisateurRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UtilisateurRepository::class)]
-class Utilisateur
+class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 50)]
+    #[ORM\Column(length: 100, nullable: false)]
     private ?string $nom = null;
 
-    #[ORM\Column(length: 50)]
+    #[ORM\Column(length: 100, nullable: false)]
     private ?string $prenom = null;
 
-    #[ORM\Column(length: 100)]
+    #[ORM\Column(length: 100, unique: true, nullable: false)]
+    #[Assert\Email(message: "Adresse email invalide.")]
     private ?string $email = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 255, nullable: false)]
+    #[Assert\Length(min: 10)]
+    #[Assert\Regex(
+        pattern: '/^(?=.[a-z])(?=.[A-Z])(?=.\d)(?=.[@$!%?&])[A-Za-z\d@$!%?&]{10,}$/',
+        message: "Le mot de passe invalide"
+    )]
     private ?string $mdp = null;
 
-    #[ORM\Column]
-    private ?\DateTime $date_creation = null;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: false)]
+    private ?\DateTimeImmutable $dateCreation = null;
 
-    #[ORM\Column]
-    private ?\DateTime $date_modification = null;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: false)]
+    private ?\DateTimeImmutable $dateModification = null;
 
     /**
      * @var Collection<int, Emprunt>
      */
     #[ORM\OneToMany(targetEntity: Emprunt::class, mappedBy: 'utilisateur')]
     private Collection $emprunts;
+
+    #[ORM\Column(type: Types::JSON)]
+    private array $roles = [];
+
+    #[ORM\Column(type: Types::BOOLEAN)]
+    private ?bool $estConfirme = false;
 
     public function __construct()
     {
@@ -85,7 +101,12 @@ class Utilisateur
         return $this;
     }
 
-    public function getMdp(): ?string
+    public function getUserIdentifier(): string 
+    {
+        return (string) $this->email;
+    }
+
+    public function getPassword(): ?string
     {
         return $this->mdp;
     }
@@ -97,26 +118,26 @@ class Utilisateur
         return $this;
     }
 
-    public function getDateCreation(): ?\DateTime
+    public function getDateCreation(): ?\DateTimeImmutable
     {
-        return $this->date_creation;
+        return $this->dateCreation;
     }
 
-    public function setDateCreation(\DateTime $date_creation): static
+    public function setDateCreation(\DateTimeImmutable $dateCreation): static
     {
-        $this->date_creation = $date_creation;
+        $this->dateCreation = $dateCreation;
 
         return $this;
     }
 
-    public function getDateModification(): ?\DateTime
+    public function getDateModification(): ?\DateTimeImmutable
     {
-        return $this->date_modification;
+        return $this->dateModification;
     }
 
-    public function setDateModification(\DateTime $date_modification): static
+    public function setDateModification(\DateTimeImmutable $dateModification): static
     {
-        $this->date_modification = $date_modification;
+        $this->dateModification = $dateModification;
 
         return $this;
     }
@@ -147,6 +168,35 @@ class Utilisateur
                 $emprunt->setUtilisateur(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getRoles(): array
+    {
+        $roles = $this->roles;
+        // garantir que chaque nouveau User aura min le rôle de l'utilisateur
+        $roles[] = 'ROLE_USER';
+        return array_unique($roles);
+    }
+
+    public function setRoles(array $roles): static
+    {
+        $this->roles = $roles;
+
+        return $this;
+    }
+
+    public function eraseCredentials(): void {}
+
+    public function isEstConfirme(): ?bool
+    {
+        return $this->estConfirme;
+    }
+
+    public function setEstConfirme(bool $estConfirme): static
+    {
+        $this->estConfirme = $estConfirme;
 
         return $this;
     }

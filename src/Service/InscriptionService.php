@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\DTO\InscriptionDTO;
 use App\Entity\Utilisateur;
 use App\Repository\UtilisateurRepository;
 use App\Service\EmailService;
@@ -22,35 +23,30 @@ class InscriptionService
 
     }
 
-    public function inscrireUtilisateur(
-        string $nom,
-        string $prenom,
-        string $email,
-        string $mdp
-    ): bool
+    public function inscrireUtilisateur(InscriptionDTO $dto): bool
     {
-        if ($this->utilisateurRepository->findOneBy(['email' => $email])) {
+        if ($this->utilisateurRepository->findOneBy(['email' => $dto->email])) {
             return false;
         }
 
         // créer un nouvel utilisateur
         $utilisateur = new Utilisateur();
         
-        $utilisateur->setNom($nom);
-        $utilisateur->setPrenom($prenom);
-        $utilisateur->setEmail($email);
-        $mdpHashe = $this->passwordHasher->hashPassword($utilisateur, $mdp);
+        $utilisateur->setNom($dto->nom);
+        $utilisateur->setPrenom($dto->prenom);
+        $utilisateur->setEmail($dto->email);
+        $mdpHashe = $this->passwordHasher->hashPassword($utilisateur, $dto->mdp);
         $utilisateur->setMdp($mdpHashe);
         $utilisateur->setDateCreation(new \DateTimeImmutable());
         $utilisateur->setDateModification(new \DateTimeImmutable());
         $utilisateur->setRoles(['ROLE_USER']);
         $utilisateur->setEstConfirme(false);
 
-        // enregistrer le nouvel utilisateur dans la bdd
+        // enregistrer le nouvel utiulisateur dans la bdd
         $this->em->persist($utilisateur);
         $this->em->flush();
 
-        // générer le lien
+        // génerer le lien
         $urlConfirmation = $this->genererLienConfirmation($utilisateur);
         // envoyer l'email après la création du compte
         $this->emailService->envoyerEmailConfirmation(

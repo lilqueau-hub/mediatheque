@@ -66,5 +66,4 @@ final class VerificationEmailController extends AbstractController
         return $this->redirectToRoute('app_connexion');
     }
 
-    public function genererLienConfirmation()
 }

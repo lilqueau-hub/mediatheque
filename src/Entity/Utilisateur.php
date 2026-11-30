@@ -52,6 +52,9 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: Types::JSON)]
     private array $roles = [];
 
+    #[ORM\Column(type: Types::BOOLEAN)]
+    private ?bool $estConfirme = false;
+
     public function __construct()
     {
         $this->emprunts = new ArrayCollection();
@@ -185,4 +188,16 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     public function eraseCredentials(): void {}
+
+    public function isEstConfirme(): ?bool
+    {
+        return $this->estConfirme;
+    }
+
+    public function setEstConfirme(bool $estConfirme): static
+    {
+        $this->estConfirme = $estConfirme;
+
+        return $this;
+    }
 }

@@ -12,5 +12,10 @@ final class OeuvreControllerTest extends WebTestCase
         $client->request('GET', '/oeuvre');
 
         self::assertResponseIsSuccessful();
+
+        self::assertSelectorTextContains(
+            'h1',
+            'La liste des oeuvres'
+        );
     }
 }
